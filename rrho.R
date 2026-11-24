@@ -4,7 +4,7 @@ library(RRHO2)
 
 #Import files
 proteomics <- read.delim("~/galaxy_imports/102", header = FALSE)
-transcriptomics <- read.delim("~/galaxy_imports/108", header = FALSE)
+transcriptomics <- read.delim("~/galaxy_imports/112", header = FALSE)
 
 # Deduplicate the files
 proteomics     <- proteomics[!duplicated(proteomics[[1]]), ]
