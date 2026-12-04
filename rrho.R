@@ -24,33 +24,13 @@ RRHO2_vennDiagram(rrho, type="ud")
 RRHO2_vennDiagram(rrho, type="du")
 
 # Make lists of the overlapping genes
-overlap <- function(proteomics_match, transcriptomics_match, k) {
-  proteomics_match <- proteomics_match[order(proteomics_match[[2]]), ]
-  transcriptomics_match <- transcriptomics_match[order(transcriptomics_match[[2]]), ]
-  downp <- proteomics_match[[1]][1:k]        # most negative in list 1
-  downt <- transcriptomics_match[[1]][1:k]
-  uppr   <- rev(proteomics_match[[1]])[1:k]   # most positive in list 1
-  upt   <- rev(transcriptomics_match[[1]])[1:k]
-  list(
-    concordant_up   = intersect(uppr, upt),
-    concordant_down = intersect(downp, downt),
-    discordant_pup_tdown = intersect(uppr, downt),
-    discordant_pdown_tup = intersect(downp, upt)
-  )
-}
-
-res <- overlap(proteomics_match, transcriptomics_match, k = 50)
-res$concordant_up
-res$concordant_down
-res$discordant_pup_tdown
-res$discordant_pdown_tup
-
-# Create a table of the overlap results
-overlap_table <- data.frame(
-  category = rep(names(res), lengths(res)),
-  gene     = unlist(res, use.names = FALSE),
-  stringsAsFactors = FALSE
-)
+types <- c("uu", "dd", "ud", "du")
+overlap_table <- do.call(rbind, lapply(types, function(t) {
+  genes <- rrho[[paste0("genelist_", t)]][[paste0("gene_list_overlap_", t)]]
+  if (length(genes) == 0) return(NULL)
+  data.frame(category = t, gene = as.character(genes), stringsAsFactors = FALSE)
+}))
+table(overlap_table$category)  # counts per category
 
 write.csv(overlap_table, "~/galaxy_outputs/rrho_overlap_genes.csv", row.names = FALSE)
 gx_put('~/galaxy_outputs/rrho_overlap_genes.csv')
